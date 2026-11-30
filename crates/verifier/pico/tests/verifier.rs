@@ -41,7 +41,7 @@ fn test_invalid_program_vk_decode() {
     assert!(matches!(err, Error::InvalidProgramVkLength { .. }));
 
     // Limb not less than the KoalaBear modulus
-    let err = PicoProgramVk::decode_from_slice(&[0xFF; 100]).unwrap_err();
+    let err = PicoProgramVk::decode_from_slice(&[0xFF; PROGRAM_VK.len()]).unwrap_err();
     assert!(matches!(err, Error::NonCanonicalProgramVk));
 }
 

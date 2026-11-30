@@ -410,6 +410,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | `ERE_OPENVM_CACHE_VOLUME`        | Volume or absolute host path mounted at the OpenVM `rvr` cache directory, so each compiled program persists across containers.          | ``      |
 | `ERE_PICO_CACHE_VOLUME`          | Volume or absolute host path mounted at the Pico GPU JIT cache directory, so kernels compiled with `G1_JIT`/`Z1_JIT` persist across containers. | ``      |
 | `ERE_PICO_PURE_CACHE_VOLUME`     | Volume or absolute host path mounted at the Pico pure-mode library cache, so each program's library persists across containers. It must be owned by root and accessible only by root (mode 700). | ``      |
+| `ERE_PICO_AOT_CACHE_VOLUME`      | Volume or absolute host path mounted at the Pico prove-time AOT library cache, so each program's library persists across containers. It must be owned by root and accessible only by root (mode 700). | ``      |
 
 Example usage:
 

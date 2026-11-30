@@ -18,9 +18,9 @@ use crate::{
             docker_wait_for_exit, remove_docker_container,
         },
         env::{
-            ERE_OPENVM_CACHE_VOLUME, ERE_PICO_CACHE_VOLUME, ERE_PICO_PURE_CACHE_VOLUME,
-            ERE_ZISK_CACHE_VOLUME, ERE_ZISK_PROVING_KEY_VOLUME, docker_memory, docker_memory_swap,
-            docker_network,
+            ERE_OPENVM_CACHE_VOLUME, ERE_PICO_AOT_CACHE_VOLUME, ERE_PICO_CACHE_VOLUME,
+            ERE_PICO_PURE_CACHE_VOLUME, ERE_ZISK_CACHE_VOLUME, ERE_ZISK_PROVING_KEY_VOLUME,
+            docker_memory, docker_memory_swap, docker_network,
         },
     },
     zkVMKind,
@@ -107,8 +107,10 @@ impl ServerContainer {
                 .inherit_env("G1_JIT")
                 .inherit_env("Z1_JIT")
                 .inherit_env("ERE_PICO_GPU_EVENT_POOL_SIZE")
+                .inherit_env("ERE_PICO_AOT")
                 .volume_from_env(ERE_PICO_CACHE_VOLUME, "/root/.mle_jit_cache")
-                .volume_from_env(ERE_PICO_PURE_CACHE_VOLUME, "/root/.cache/pico-pure"),
+                .volume_from_env(ERE_PICO_PURE_CACHE_VOLUME, "/root/.cache/pico-pure")
+                .volume_from_env(ERE_PICO_AOT_CACHE_VOLUME, "/root/.cache/pico-aot"),
         };
 
         // zkVM specific options when using GPU

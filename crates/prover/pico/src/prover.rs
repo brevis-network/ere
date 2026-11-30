@@ -21,7 +21,7 @@ use pico_prover::{
     CostComponent, Phase, Prover, ProverBuilder, PureBuildOptions, PureLibrary, Stdin,
     build_pure_library,
 };
-use pico_verifier::bundle::decode_vk_bundle_v2;
+use pico_verifier::bundle::decode_vk_bundle_v3;
 
 use crate::error::Error;
 
@@ -143,7 +143,7 @@ impl zkVMProver for PicoProver {
             .map_err(Error::Prove)?;
         let proving_time = start.elapsed();
 
-        let (envelope, committed) = proof.export_compress_v4().map_err(Error::Prove)?;
+        let (envelope, committed) = proof.export_compress_v5().map_err(Error::Prove)?;
         let public_values = committed.as_slice().into();
         let proof = PicoProof::new(envelope, committed);
 
@@ -232,7 +232,7 @@ fn ensure_private(dir: &Path) -> Result<(), Error> {
 fn load(elf: &Elf) -> Result<(Prover, PicoVerifier), Error> {
     let prover = builder(elf).build().map_err(Error::ProverInit)?;
     let bundle = prover.vk_bundle().map_err(Error::ProverInit)?;
-    let vm_vk = decode_vk_bundle_v2(&bundle)?.vm_vk;
+    let vm_vk = decode_vk_bundle_v3(&bundle)?.vm_vk;
     let verifier = PicoVerifier::new(PicoProgramVk::new(vm_vk));
     Ok((prover, verifier))
 }

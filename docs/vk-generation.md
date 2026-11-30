@@ -122,11 +122,11 @@ LambdaVM has no verifying key separate from the program: its verifier binds a pr
 
 ### Format
 
-100-bytes holding the 25 KoalaBear elements of the `vm_vk` of the program, each as a canonical `u32` in little-endian.
+80-bytes holding the 20 KoalaBear elements of the `vm_vk` of the program, each as a canonical `u32` in little-endian.
 
 ### Instructions
 
-The `mle-ethproofs-vk-bundle` binary in the Pico repository builds the VK bundle of an ELF. The VK is its `vm_vk`, bytes 8 to 107 of the zstd body.
+The `mle-ethproofs-vk-bundle` binary in the Pico repository builds the VK bundle of an ELF. The VK is its `vm_vk`, bytes 8 to 87 of the zstd body.
 
 1. Setup
 
@@ -136,7 +136,7 @@ The `mle-ethproofs-vk-bundle` binary in the Pico repository builds the VK bundle
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain nightly-2026-09-27
     . "$HOME/.cargo/env"
 
-    ZKVM_VERSION="v3.1.5"
+    ZKVM_VERSION="v3.2.0"
     git clone https://github.com/brevis-network/pico && git -C pico checkout "$ZKVM_VERSION"
     ```
 2. Generate VK
@@ -149,13 +149,13 @@ The `mle-ethproofs-vk-bundle` binary in the Pico repository builds the VK bundle
     TEMPDIR="$(mktemp -d)"
     (cd pico && cargo run --release -p distributed-vm --bin mle-ethproofs-vk-bundle -- --elf "$ELF_PATH" "$TEMPDIR/bundle")
     tail -c +13 "$TEMPDIR/bundle" | zstd -dc > "$TEMPDIR/body"
-    dd if="$TEMPDIR/body" of="$VK" bs=1 skip=8 count=100 status=none
+    dd if="$TEMPDIR/body" of="$VK" bs=1 skip=8 count=80 status=none
     rm -rf "$TEMPDIR"
     ```
 3. Sanity check
 
     ```bash
-    [ "$(stat -c%s "$VK")" -eq 100 ] || { echo "expected 100 bytes, got $(stat -c%s "$VK")" >&2; exit 1; }
+    [ "$(stat -c%s "$VK")" -eq 80 ] || { echo "expected 80 bytes, got $(stat -c%s "$VK")" >&2; exit 1; }
     printf 'Generated Pico VK: 0x%s\n' "$(od -An -v -tx1 "$VK" | tr -d ' \n')"
     ```
 

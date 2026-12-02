@@ -53,7 +53,7 @@ RUN mkdir pico-vendor-crate && touch pico-vendor-crate/lib.rs && cp Cargo.lock p
         '[lib]' 'path = "lib.rs"' '[workspace]' '[dependencies]' \
         "pico-aot-runtime = { path = \"$(cat pico-path)/aot-runtime\", features = $AOT_VENDOR_FEATURES }" \
         > pico-vendor-crate/Cargo.toml \
-    && (cd pico-vendor-crate && cargo vendor --offline --versioned-dirs /opt/pico-vendor > /opt/pico-vendor.toml) \
+    && (cd pico-vendor-crate && cargo vendor --locked --versioned-dirs /opt/pico-vendor > /opt/pico-vendor.toml) \
     && cargo clean && rm -rf $CARGO_HOME/registry/
 
 FROM $RUNTIME_IMAGE AS runtime

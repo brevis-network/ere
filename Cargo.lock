@@ -2556,7 +2556,7 @@ checksum = "e2931af7e13dc045d8e9d26afccc6fa115d64e115c9c84b1166288b46f6782c2"
 [[package]]
 name = "cuda-mle"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "bytesize",
  "cc",
@@ -3105,7 +3105,7 @@ dependencies = [
 [[package]]
 name = "distributed-vm"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -8752,7 +8752,7 @@ dependencies = [
 [[package]]
 name = "pico-aot-codegen"
 version = "0.1.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "elf",
  "pico-vm",
@@ -8768,12 +8768,12 @@ dependencies = [
 [[package]]
 name = "pico-aot-pure"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 
 [[package]]
 name = "pico-aot-runtime"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "ark-bls12-381",
  "ark-bn254",
@@ -8800,7 +8800,7 @@ dependencies = [
 [[package]]
 name = "pico-derive"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "quote",
  "syn 1.0.109",
@@ -8814,7 +8814,7 @@ source = "git+https://github.com/brevis-network/pico-gpu.git?rev=ac963aff5d26d72
 [[package]]
 name = "pico-gpu-api"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "cudart-sys",
  "pico-gpu",
@@ -8825,7 +8825,7 @@ dependencies = [
 [[package]]
 name = "pico-mle-core"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "cfg-if",
  "derivative",
@@ -8858,7 +8858,7 @@ dependencies = [
 [[package]]
 name = "pico-mle-cpu"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "cfg-if",
  "derive-new 0.7.0",
@@ -8876,7 +8876,7 @@ dependencies = [
 [[package]]
 name = "pico-patch-libs"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=a56d10852397deeac2d1cb2d8a93448c3e351d8d#a56d10852397deeac2d1cb2d8a93448c3e351d8d"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "bincode 1.3.3",
  "elliptic-curve",
@@ -8886,7 +8886,7 @@ dependencies = [
 [[package]]
 name = "pico-patch-libs"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=a56d10852397deeac2d1cb2d8a93448c3e351d8d#a56d10852397deeac2d1cb2d8a93448c3e351d8d"
 dependencies = [
  "bincode 1.3.3",
  "elliptic-curve",
@@ -8896,7 +8896,7 @@ dependencies = [
 [[package]]
 name = "pico-perf"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "anyhow",
  "bincode 1.3.3",
@@ -8908,7 +8908,7 @@ dependencies = [
 [[package]]
 name = "pico-prover"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "bincode 1.3.3",
  "distributed-vm",
@@ -8928,7 +8928,7 @@ dependencies = [
 [[package]]
 name = "pico-sdk"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "anyhow",
  "aurora-engine-modexp",
@@ -8945,7 +8945,7 @@ dependencies = [
  "p3-field 0.5.4",
  "p3-koala-bear 0.5.4",
  "p3-symmetric 0.5.4",
- "pico-patch-libs 3.2.0 (git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740)",
+ "pico-patch-libs 3.2.0 (git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1)",
  "rand 0.10.3",
  "ripemd",
  "serde",
@@ -8960,7 +8960,7 @@ dependencies = [
 [[package]]
 name = "pico-verifier"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "bincode 1.3.3",
  "p3-field 0.5.4",
@@ -8977,7 +8977,7 @@ dependencies = [
 [[package]]
 name = "pico-vm"
 version = "3.2.0"
-source = "git+https://github.com/brevis-network/pico?rev=e7f899ccd5840ee6eaa048c130112d955a275740#e7f899ccd5840ee6eaa048c130112d955a275740"
+source = "git+https://github.com/brevis-network/pico?rev=6d4d8795170dade801cde7913a229da6bc23b2c1#6d4d8795170dade801cde7913a229da6bc23b2c1"
 dependencies = [
  "anyhow",
  "arrayref",

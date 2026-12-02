@@ -5,6 +5,12 @@ ARG RUNTIME_CUDA_IMAGE=nvidia/cuda:12.9.1-runtime-ubuntu24.04
 # Whether to enable CUDA feature or not.
 ARG CUDA
 
+# Pico's field arithmetic (Plonky3's KoalaBear) picks its AVX2 or AVX-512 code at compile time from
+# the target features, so a build for baseline x86-64 runs it scalar, and the CPU work of proving,
+# chiefly preparing the recursion proofs' inputs, is slower. x86-64-v3 (AVX2) needs an x86 CPU from
+# about 2015 on. `build-image.sh --rustflags` replaces it.
+ARG RUSTFLAGS="-C target-cpu=x86-64-v3"
+
 FROM $BASE_ZKVM_IMAGE AS build_stage
 
 COPY . /ere
@@ -50,7 +56,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 FROM runtime${CUDA:+_cuda} AS runtime_stage
 
 # The GPU JIT kernels go here when `G1_JIT` or `Z1_JIT` is set. `ERE_PICO_CACHE_VOLUME` mounts it.
-ENV MLE_JIT_CACHE_DIR=/root/.mle_jit_cache
+# `MLE_JIT_MAXRREG_Z1` caps the Z1 kernels at 128 registers, the setting Pico's own launch scripts
+# use: without it the larger ones take up to 255 and run at low occupancy, and `Z1_JIT=1` gains less
+# than half as much. It does nothing while the JIT is off.
+ENV MLE_JIT_CACHE_DIR=/root/.mle_jit_cache \
+    MLE_JIT_MAXRREG_Z1=128
 
 # On the first execution of a program, `ere-server` builds its pure-mode library with cargo,
 # cached by ELF under `/root/.cache/pico-pure` (`ERE_PICO_PURE_CACHE_VOLUME` mounts it).

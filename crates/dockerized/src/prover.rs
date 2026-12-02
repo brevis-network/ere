@@ -249,7 +249,8 @@ impl DockerizedzkVM {
     }
 
     /// Runs `zkVMProver::preprocess` for the current program. Its disk caches outlive the container
-    /// only in the cache volumes `ERE_ZISK_CACHE_VOLUME` and `ERE_OPENVM_CACHE_VOLUME`.
+    /// only in the cache volumes `ERE_ZISK_CACHE_VOLUME`, `ERE_OPENVM_CACHE_VOLUME` and
+    /// `ERE_PICO_AOT_CACHE_VOLUME`.
     pub fn preprocess(&self) -> anyhow::Result<()> {
         block_on(self.preprocess_async())
     }

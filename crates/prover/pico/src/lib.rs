@@ -44,7 +44,8 @@
 //!
 //! `G1_JIT=1` and `Z1_JIT=1` JIT-compile the GPU constraint kernels. It is off by default: the
 //! first prove of a program compiles them, which can take tens of minutes, so mount
-//! `ERE_PICO_CACHE_VOLUME` to keep the compiled kernels across containers.
+//! `ERE_PICO_CACHE_VOLUME` to keep the compiled kernels across containers. The image sets
+//! `MLE_JIT_MAXRREG_Z1=128`, the register cap the Z1 kernels need to gain fully from the JIT.
 //!
 //! ## Execution
 //!

@@ -106,7 +106,7 @@
 //! | `ERE_PICO_AOT_CACHE`           | Value | `$XDG_CACHE_HOME/pico-aot`, else `~/.cache/pico-aot`   | Absolute path of the prove-time AOT library cache              |
 //! | `ERE_PICO_AOT_RUNTIME`         | Value | The Pico source `pico-prover` was built from           | Cargo dependency entry of `pico-aot-runtime` for the library   |
 //! | `ERE_PICO_AOT_OFFLINE`         | Flag  |                                                        | Build the prove-time library with `--offline` when set to `1`  |
-//! | `ERE_PICO_AOT_DEPS`            | Value | `deps` in the cache                                    | Where the library's compiled dependencies are kept             |
+//! | `ERE_PICO_AOT_DEPS`            | Value | `deps` in the cache                                    | Absolute path of the library's compiled dependencies           |
 //! | `ERE_PICO_AOT_RUSTFLAGS`       | Value |                                                        | Rustflags of the library: the ones the server was built with   |
 //! | `ERE_PICO_AOT_LOCKFILE`        | Value | This repository's `Cargo.lock`                         | Path of the lockfile the server was built with                 |
 //!

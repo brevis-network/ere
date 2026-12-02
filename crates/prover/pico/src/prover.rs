@@ -228,6 +228,11 @@ pub(crate) fn private_cache_dir(
                 .map(|dir| dir.join(name))
         })
         .ok_or_else(|| error("neither XDG_CACHE_HOME nor HOME is set".into()))?;
+    private_dir(dir, error)
+}
+
+/// `dir`, created private if missing, and checked by [`ensure_private`].
+pub(crate) fn private_dir(dir: PathBuf, error: fn(String) -> Error) -> Result<PathBuf, Error> {
     DirBuilder::new()
         .recursive(true)
         .mode(0o700)

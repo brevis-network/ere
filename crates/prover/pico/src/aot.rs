@@ -8,7 +8,10 @@ use ere_compiler_core::Elf;
 use pico_prover::{AotBuildOptions, AotLibrary, Prover, build_aot_library};
 use tracing::{info, warn};
 
-use crate::{error::Error, prover::private_cache_dir};
+use crate::{
+    error::Error,
+    prover::{private_cache_dir, private_dir},
+};
 
 /// The lockfile `ere-server` is built with, which the library must share since it reads the
 /// prover's data. A host built in another workspace names its own in `ERE_PICO_AOT_LOCKFILE`.
@@ -55,7 +58,7 @@ pub(crate) fn build(elf: &Elf) -> Result<PathBuf, Error> {
         rustflags: env::var("ERE_PICO_AOT_RUSTFLAGS")
             .map(|flags| flags.split_whitespace().map(str::to_owned).collect())
             .unwrap_or_default(),
-        deps_dir: env::var_os("ERE_PICO_AOT_DEPS").map(PathBuf::from),
+        deps_dir: deps_dir()?,
         lockfile: Some(lockfile),
     };
     let start = Instant::now();
@@ -69,12 +72,27 @@ pub(crate) fn build(elf: &Elf) -> Result<PathBuf, Error> {
     Ok(path)
 }
 
+/// `ERE_PICO_AOT_DEPS`, held to the cache's checks: its rlibs are linked into the library the
+/// prover loads. Absolute, since cargo resolves it from the build's own directory.
+fn deps_dir() -> Result<Option<PathBuf>, Error> {
+    let Some(dir) = env::var_os("ERE_PICO_AOT_DEPS").map(PathBuf::from) else {
+        return Ok(None);
+    };
+    if dir.is_relative() {
+        return Err(Error::AotBuild(format!(
+            "ERE_PICO_AOT_DEPS={}: expected an absolute path",
+            dir.display()
+        )));
+    }
+    private_dir(dir, Error::AotBuild).map(Some)
+}
+
 /// Puts the guest's library under `prover` as `mode` asks.
 fn attach(prover: &mut Prover, elf: &Elf, mode: AotMode) -> Result<(), Error> {
     let start = Instant::now();
     let path = build(elf)?;
-    // SAFETY: `build_aot_library` built the library from this ELF, in a cache that only the
-    // current user can access.
+    // SAFETY: `build_aot_library` built the library from this ELF, in a cache and from
+    // dependencies that only the current user can access.
     let library =
         unsafe { AotLibrary::load(&path) }.map_err(|err| Error::AotBuild(err.to_string()))?;
     prover

@@ -14,7 +14,9 @@ use crate::{
 };
 
 /// The lockfile `ere-server` is built with, which the library must share since it reads the
-/// prover's data. A host built in another workspace names its own in `ERE_PICO_AOT_LOCKFILE`.
+/// prover's data. A host built in another workspace must name its own in `ERE_PICO_AOT_LOCKFILE`
+/// (or set `ERE_PICO_AOT=off`): this crate cannot tell which lockfile its binary was built with,
+/// and a library built against other dependency versions is not always refused on load.
 const ERE_LOCKFILE: &str =
     include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../Cargo.lock"));
 

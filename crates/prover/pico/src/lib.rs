@@ -110,6 +110,10 @@
 //! | `ERE_PICO_AOT_RUSTFLAGS`       | Value |                                                        | Rustflags of the library: the ones the server was built with   |
 //! | `ERE_PICO_AOT_LOCKFILE`        | Value | This repository's `Cargo.lock`                         | Path of the lockfile the server was built with                 |
 //!
+//! A host built outside this workspace must set `ERE_PICO_AOT_LOCKFILE` to its own `Cargo.lock`,
+//! or `ERE_PICO_AOT=off`: the prove-time library shares the host's data, so it must be built
+//! against the host's dependency versions.
+//!
 //! [`install_pico_sdk.sh`]: https://github.com/eth-act/ere/blob/master/scripts/sdk_installers/install_pico_sdk.sh
 
 #![cfg_attr(not(test), warn(unused_crate_dependencies))]

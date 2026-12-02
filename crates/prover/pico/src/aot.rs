@@ -132,7 +132,10 @@ pub(crate) fn preprocess(elf: &Elf) -> Result<(), Error> {
     match build(elf) {
         Ok(_) => Ok(()),
         Err(err) if !explicit => {
-            warn!("{err}; proving will run on the interpreted runtime");
+            warn!(
+                "{err}; the first prove retries the build, and proves on the interpreted runtime \
+                 if it fails again"
+            );
             Ok(())
         }
         Err(err) => Err(err),

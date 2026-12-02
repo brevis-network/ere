@@ -6,7 +6,10 @@ use std::{
     fs::{self, DirBuilder},
     os::unix::fs::{DirBuilderExt, MetadataExt},
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, MutexGuard},
+    sync::{
+        Arc, Mutex, MutexGuard,
+        atomic::{AtomicBool, Ordering},
+    },
     time::{Duration, Instant},
 };
 
@@ -21,9 +24,9 @@ use pico_prover::{
     CostComponent, Phase, Prover, ProverBuilder, PureBuildOptions, PureLibrary, Stdin,
     build_pure_library,
 };
-use pico_verifier::bundle::decode_vk_bundle_v2;
+use pico_verifier::bundle::decode_vk_bundle_v3;
 
-use crate::error::Error;
+use crate::{aot, error::Error};
 
 pub struct PicoProver {
     elf: Elf,
@@ -32,6 +35,9 @@ pub struct PicoProver {
     emulator: OnceCell<ProverBuilder>,
     /// Locked, because proving keeps recursion keys across calls and takes `&mut self`.
     prover: Mutex<Prover>,
+    /// Whether the prover has been given the guest's AOT library, or has given up on it: the first
+    /// prove does it, outside the timing.
+    aot_prepared: AtomicBool,
     verifier: PicoVerifier,
 }
 
@@ -58,6 +64,7 @@ impl PicoProver {
             emulator: OnceCell::new(),
             elf,
             prover: Mutex::new(prover),
+            aot_prepared: AtomicBool::new(false),
             verifier,
         })
     }
@@ -76,6 +83,11 @@ impl zkVMProver for PicoProver {
     type Verifier = PicoVerifier;
     type Error = Error;
 
+    /// Builds the guest's prove-time AOT library into its cache, unless `ERE_PICO_AOT=off`.
+    fn preprocess(&self) -> Result<(), Error> {
+        aot::preprocess(&self.elf)
+    }
+
     fn verifier(&self) -> &PicoVerifier {
         &self.verifier
     }
@@ -90,6 +102,7 @@ impl zkVMProver for PicoProver {
         self.emulator = OnceCell::new();
         self.elf = elf;
         self.prover = Mutex::new(prover);
+        self.aot_prepared = AtomicBool::new(false);
         self.verifier = verifier;
         Ok(())
     }
@@ -137,13 +150,19 @@ impl zkVMProver for PicoProver {
         let stdin = stdin(input)?;
 
         let mut prover = self.prover()?;
+        // The first prove builds or finds the AOT library and loads it, outside the timing. Under
+        // the lock, so it happens once.
+        if !self.aot_prepared.load(Ordering::Acquire) {
+            aot::prepare(&mut prover, &self.elf)?;
+            self.aot_prepared.store(true, Ordering::Release);
+        }
         let start = Instant::now();
         let proof = prover
             .prove_to(stdin, Phase::Compress)
             .map_err(Error::Prove)?;
         let proving_time = start.elapsed();
 
-        let (envelope, committed) = proof.export_compress_v4().map_err(Error::Prove)?;
+        let (envelope, committed) = proof.export_compress_v5().map_err(Error::Prove)?;
         let public_values = committed.as_slice().into();
         let proof = PicoProof::new(envelope, committed);
 
@@ -175,13 +194,7 @@ fn builder(elf: &Elf) -> ProverBuilder {
 
 /// Builds the pure-mode AOT library of the guest into the cache once per ELF and loads it.
 fn pure_library(elf: &Elf) -> Result<Arc<PureLibrary>, Error> {
-    let cache_dir = pure_cache_dir()?;
-    DirBuilder::new()
-        .recursive(true)
-        .mode(0o700)
-        .create(&cache_dir)
-        .map_err(|err| Error::PureAotBuild(format!("{}: {err}", cache_dir.display())))?;
-    ensure_private(&cache_dir)?;
+    let cache_dir = private_cache_dir("ERE_PICO_PURE_CACHE", "pico-pure", Error::PureAotBuild)?;
     let options = PureBuildOptions {
         runtime: env::var("ERE_PICO_PURE_RUNTIME").ok(),
         offline: env::var("ERE_PICO_PURE_OFFLINE").is_ok_and(|value| value == "1"),
@@ -196,32 +209,48 @@ fn pure_library(elf: &Elf) -> Result<Arc<PureLibrary>, Error> {
     Ok(Arc::new(library))
 }
 
-/// `ERE_PICO_PURE_CACHE`, else `pico-pure` under `$XDG_CACHE_HOME` or `$HOME/.cache`.
-fn pure_cache_dir() -> Result<PathBuf, Error> {
+/// A library cache, created private if missing: the absolute path in `key`, else `name` under
+/// `$XDG_CACHE_HOME` or `$HOME/.cache`.
+pub(crate) fn private_cache_dir(
+    key: &str,
+    name: &str,
+    error: fn(String) -> Error,
+) -> Result<PathBuf, Error> {
     let absolute = |key| {
         env::var_os(key)
             .map(PathBuf::from)
             .filter(|path| path.is_absolute())
     };
-    absolute("ERE_PICO_PURE_CACHE")
+    let dir = absolute(key)
         .or_else(|| {
             absolute("XDG_CACHE_HOME")
                 .or_else(|| absolute("HOME").map(|home| home.join(".cache")))
-                .map(|dir| dir.join("pico-pure"))
+                .map(|dir| dir.join(name))
         })
-        .ok_or_else(|| Error::PureAotBuild("neither XDG_CACHE_HOME nor HOME is set".into()))
+        .ok_or_else(|| error("neither XDG_CACHE_HOME nor HOME is set".into()))?;
+    private_dir(dir, error)
+}
+
+/// `dir`, created private if missing, and checked by [`ensure_private`].
+pub(crate) fn private_dir(dir: PathBuf, error: fn(String) -> Error) -> Result<PathBuf, Error> {
+    DirBuilder::new()
+        .recursive(true)
+        .mode(0o700)
+        .create(&dir)
+        .map_err(|err| error(format!("{}: {err}", dir.display())))?;
+    ensure_private(&dir, error)?;
+    Ok(dir)
 }
 
 /// Rejects `dir` unless the current user owns it and no other user can access it, so the modes of
 /// the libraries inside do not matter. The parent directories must not be writable by other users
 /// either.
-fn ensure_private(dir: &Path) -> Result<(), Error> {
-    let metadata = fs::metadata(dir)
-        .map_err(|err| Error::PureAotBuild(format!("{}: {err}", dir.display())))?;
+fn ensure_private(dir: &Path, error: fn(String) -> Error) -> Result<(), Error> {
+    let metadata = fs::metadata(dir).map_err(|err| error(format!("{}: {err}", dir.display())))?;
     // SAFETY: `geteuid` has no preconditions.
     let euid = unsafe { libc::geteuid() };
     if metadata.uid() != euid || metadata.mode() & 0o077 != 0 {
-        Err(Error::PureAotBuild(format!(
+        Err(error(format!(
             "{} must be owned by the current user and accessible only by it (mode 700)",
             dir.display()
         )))?
@@ -232,7 +261,7 @@ fn ensure_private(dir: &Path) -> Result<(), Error> {
 fn load(elf: &Elf) -> Result<(Prover, PicoVerifier), Error> {
     let prover = builder(elf).build().map_err(Error::ProverInit)?;
     let bundle = prover.vk_bundle().map_err(Error::ProverInit)?;
-    let vm_vk = decode_vk_bundle_v2(&bundle)?.vm_vk;
+    let vm_vk = decode_vk_bundle_v3(&bundle)?.vm_vk;
     let verifier = PicoVerifier::new(PicoProgramVk::new(vm_vk));
     Ok((prover, verifier))
 }
@@ -358,6 +387,12 @@ mod tests {
         let zkvm = with_basic_elf(zkvm(false));
         let test_case = BasicProgram::<BincodeLegacy>::valid_test_case();
         run_zkvm_prove(&*zkvm, &test_case);
+        // Unset `ERE_PICO_AOT` falls back quietly, so check the library was taken.
+        let prover = zkvm.prover().unwrap();
+        assert!(
+            prover.emulates_with_aot() && prover.replays_with_aot(),
+            "proved on the guest's AOT library"
+        );
     }
 
     #[cfg(not(feature = "cuda"))]

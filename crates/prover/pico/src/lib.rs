@@ -75,7 +75,7 @@
 //! ## Security
 //!
 //! Proofs are proved in whitelist mode at log stacked height 23, the only operating point the
-//! shipped whitelist of recursion keys covers. The Pico 3.1 MLE backend targets 128 bits of
+//! shipped whitelist of recursion keys covers. The Pico 3.2 MLE backend targets 128 bits of
 //! provable round-by-round soundness.
 //!
 //! ## Environment variables

@@ -46,6 +46,10 @@
 //! first prove of a program compiles them, which can take tens of minutes, so mount
 //! `ERE_PICO_CACHE_VOLUME` to keep the compiled kernels across containers.
 //!
+//! Pico reads `MEMORY_POOL_SIZE` itself: the cap on emulator memories the replay workers share.
+//! Unset, it is 16 (4 in a `cuda` build on a low-memory host), raised to fit every worker and the
+//! batch being cut; a set size is kept. `0`, or fewer than one batch needs, fails setup.
+//!
 //! ## Execution
 //!
 //! Execution runs the pure-mode AOT code that Pico generates from the ELF, built with cargo into a
@@ -101,7 +105,8 @@
 //! | `ERE_PICO_PURE_CACHE`          | Value | `$XDG_CACHE_HOME/pico-pure`, else `~/.cache/pico-pure` | Absolute path of the pure-mode library cache                   |
 //! | `ERE_PICO_PURE_RUNTIME`        | Value | The Pico source `pico-prover` was built from           | Cargo dependency entry of `pico-aot-pure` for the library      |
 //! | `ERE_PICO_PURE_OFFLINE`        | Flag  |                                                        | Build the pure-mode library with `--offline` when set to `1`   |
-//! | `ERE_PICO_GPU_EVENT_POOL_SIZE` | Value | The Pico default                                       | Event pool size of the GPU prover, read in a `cuda` build      |
+//! | `ERE_PICO_GPU_EVENT_POOL_SIZE` | Value | The Pico default                                       | Number of pinned history slots for CUDA proving                |
+//! | `ERE_PICO_EMULATION_WORKERS`   | Value | The Pico default                                       | Replay workers for GPU proving; above the usable cores, fails  |
 //! | `ERE_PICO_AOT`                 | Value | `full`, falling back to interpreted                    | `full`, `snapshot` or `off`: what runs the prove-time AOT code |
 //! | `ERE_PICO_AOT_CACHE`           | Value | `$XDG_CACHE_HOME/pico-aot`, else `~/.cache/pico-aot`   | Absolute path of the prove-time AOT library cache              |
 //! | `ERE_PICO_AOT_RUNTIME`         | Value | The Pico source `pico-prover` was built from           | Cargo dependency entry of `pico-aot-runtime` for the library   |

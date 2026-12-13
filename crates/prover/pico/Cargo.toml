@@ -26,7 +26,12 @@ ere-util-test = { workspace = true, features = ["host"] }
 
 [features]
 default = []
-cuda = ["pico-prover/cuda", "pico-prover/bigint-rug", "pico-prover/tcmalloc"]
+cuda = [
+    "pico-prover/cuda",
+    "pico-prover/bigint-rug",
+    "pico-prover/tcmalloc",
+    "pico-prover/mmap-memory",
+]
 
 [lints]
 workspace = true

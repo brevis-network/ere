@@ -182,14 +182,28 @@ impl zkVMProver for PicoProver {
 fn builder(elf: &Elf) -> ProverBuilder {
     let builder = Prover::builder(&elf.0).shipped_whitelist();
     #[cfg(feature = "cuda")]
-    let builder = match env::var("ERE_PICO_GPU_EVENT_POOL_SIZE")
-        .ok()
-        .and_then(|value| value.parse::<NonZeroUsize>().ok())
-    {
-        Some(size) => builder.gpu_event_pool_size(size),
-        None => builder,
+    let builder = {
+        let mut builder = builder;
+        if let Some(size) = nonzero_env("ERE_PICO_GPU_EVENT_POOL_SIZE") {
+            builder = builder.gpu_event_pool_size(size);
+        }
+        if let Some(workers) = nonzero_env("ERE_PICO_EMULATION_WORKERS") {
+            builder = builder.emulation_workers(workers);
+        }
+        builder
     };
     builder
+}
+
+/// A positive count from `name`, or `None` (Pico's default) when it is unset or not one.
+#[cfg(feature = "cuda")]
+fn nonzero_env(name: &str) -> Option<NonZeroUsize> {
+    let value = env::var(name).ok()?;
+    let count = value.parse().ok();
+    if count.is_none() {
+        tracing::warn!("{name}={value} is not a positive count; using Pico's default");
+    }
+    count
 }
 
 /// Builds the pure-mode AOT library of the guest into the cache once per ELF and loads it.

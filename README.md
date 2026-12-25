@@ -181,7 +181,7 @@ Different zkVMs handles public values in different approaches:
 | -------- | ------------------------------------------------------------------------------- | -------- | :---: | :-------: | :-----: |
 | LambdaVM | [`0.1.0`](https://github.com/yetanotherco/lambda_vm/tree/v0.1.0)                | `RV64IM` |       |           |         |
 | OpenVM   | [`2.x.0-preview.2`](https://github.com/openvm-org/openvm/tree/v2.x.0-preview.2) | `RV64IM` |   V   |           |         |
-| Pico     | [`3.3.0 candidate`](https://github.com/brevis-network/pico/tree/88ae199c9d32494f54891139645dc21a36092590)                   | `RV64IM` |   V   |     V     |         |
+| Pico     | [`v3.3.0`](https://github.com/brevis-network/pico/tree/v3.3.0)                   | `RV64IM` |   V   |     V     |         |
 | SP1      | [`6.10.0`](https://github.com/succinctlabs/sp1/tree/v6.10.0)                    | `RV64IM` |   V   |           |         |
 | ZisK     | [`1.4.0-alpha`](https://github.com/0xPolygonHermez/zisk/tree/v1.4.0-alpha)      | `RV64IM` |   V   |     V     |    V    |
 
